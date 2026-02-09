@@ -7,7 +7,6 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* Animasi Pulse untuk indikator online */
         @keyframes pulse-ring {
             0% { transform: scale(0.33); }
             80%, 100% { opacity: 0; }
@@ -16,7 +15,7 @@
             position: relative;
         }
         .ring-blob {
-            background-color: #10B981; /* Green-500 */
+            background-color: #10B981;
             border-radius: 50%;
             height: 10px;
             width: 10px;
@@ -37,7 +36,7 @@
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col items-center justify-center p-4">
 
     <!-- Container Utama -->
-    <div id="app" class="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden relative min-h-[500px] flex flex-col">
+    <div id="app" class="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden relative min-h-[600px] flex flex-col">
         
         <!-- Header -->
         <header class="bg-blue-600 text-white p-4 flex justify-between items-center shadow-md z-10">
@@ -45,84 +44,120 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                 TeleponWeb
             </h1>
-            <div id="userInfo" class="text-xs bg-blue-700 px-3 py-1 rounded-full hidden">
+            <div id="userInfo" class="text-xs bg-blue-700 px-3 py-1 rounded-full hidden flex items-center gap-2">
+                <span class="w-2 h-2 bg-green-400 rounded-full"></span>
                 ID: <span id="userIdDisplay">...</span>
             </div>
         </header>
 
         <!-- Halaman Login -->
         <div id="loginScreen" class="flex-1 flex flex-col items-center justify-center p-8 space-y-6">
-            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 mb-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <div class="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 mb-2 ring-4 ring-blue-100">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
             </div>
-            <h2 class="text-2xl font-bold text-slate-800">Selamat Datang</h2>
-            <p class="text-center text-slate-500 text-sm">Masuk untuk melihat pengguna lain yang online dan mulai menelepon.</p>
-            <button id="btnLogin" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-lg shadow-blue-200">
-                Masuk Sekarang
+            <div class="text-center">
+                <h2 class="text-2xl font-bold text-slate-800">Selamat Datang</h2>
+                <p class="text-slate-500 text-sm mt-2">Masuk untuk melihat pengguna lain yang online dan mulai menelepon.</p>
+            </div>
+            <button id="btnLogin" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-6 rounded-xl transition-all shadow-lg shadow-blue-200 flex justify-center items-center gap-2">
+                <span>Masuk Sekarang</span>
             </button>
         </div>
 
         <!-- Dashboard (Daftar User) -->
-        <div id="dashboardScreen" class="hidden flex-1 flex flex-col">
-            <div class="p-4 bg-slate-50 border-b border-slate-200 text-sm text-slate-500 font-medium flex justify-between">
-                <span>Pengguna Online</span>
-                <span id="userCount" class="bg-slate-200 px-2 rounded text-slate-700">0</span>
+        <div id="dashboardScreen" class="hidden flex-1 flex flex-col h-full">
+            <div class="p-4 bg-slate-50 border-b border-slate-200 text-sm text-slate-500 font-medium flex justify-between items-center">
+                <span class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    Pengguna Online
+                </span>
+                <span id="userCount" class="bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full text-xs font-bold">0</span>
             </div>
-            <div id="userList" class="flex-1 overflow-y-auto p-2 space-y-2">
+            <div id="userList" class="flex-1 overflow-y-auto p-4 space-y-3 bg-white">
                 <!-- User items will be injected here -->
-                <div class="text-center text-slate-400 mt-10 text-sm">Mencari pengguna lain...</div>
+                <div class="flex flex-col items-center justify-center h-40 text-slate-400 gap-2">
+                    <svg class="animate-spin h-6 w-6 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span class="text-sm">Mencari teman...</span>
+                </div>
             </div>
         </div>
 
         <!-- Modal Panggilan Masuk -->
-        <div id="incomingCallModal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-6 text-white">
-            <div class="animate-bounce mb-6 w-24 h-24 rounded-full bg-white/10 flex items-center justify-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 7 23 1 17 1"></polyline><line x1="16" y1="8" x2="23" y2="1"></line><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+        <div id="incomingCallModal" class="hidden absolute inset-0 bg-slate-900/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-6 text-white transition-all">
+            <div class="animate-bounce mb-8 w-28 h-28 rounded-full bg-blue-500/20 flex items-center justify-center ring-4 ring-blue-500/30">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
             </div>
             <h3 class="text-2xl font-bold mb-2">Panggilan Masuk!</h3>
-            <p id="callerNameDisplay" class="text-slate-300 mb-10">Seseorang sedang menelepon...</p>
-            <div class="flex gap-6">
-                <button id="btnReject" class="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center hover:scale-110 transition-transform">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path><line x1="23" y1="1" x2="1" y2="23"></line></svg>
+            <p id="callerNameDisplay" class="text-blue-200 mb-12 text-center text-lg">Unknown</p>
+            <div class="flex gap-8">
+                <button id="btnReject" class="group flex flex-col items-center gap-2">
+                    <div class="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-red-500/40">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </div>
+                    <span class="text-xs font-medium">Tolak</span>
                 </button>
-                <button id="btnAnswer" class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center hover:scale-110 transition-transform animate-pulse shadow-[0_0_20px_rgba(34,197,94,0.6)]">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                <button id="btnAnswer" class="group flex flex-col items-center gap-2">
+                    <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform animate-pulse shadow-lg shadow-green-500/40">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    </div>
+                    <span class="text-xs font-medium">Terima</span>
                 </button>
             </div>
         </div>
 
         <!-- Layar Aktif Telepon -->
-        <div id="activeCallScreen" class="hidden absolute inset-0 bg-slate-900 z-40 flex flex-col items-center justify-center text-white">
-            <div class="w-32 h-32 bg-slate-800 rounded-full flex items-center justify-center mb-6">
-                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <div id="activeCallScreen" class="hidden absolute inset-0 bg-slate-800 z-40 flex flex-col items-center justify-center text-white p-6">
+            <div class="relative mb-8">
+                <div class="w-32 h-32 bg-slate-700 rounded-full flex items-center justify-center relative z-10">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+                <!-- Ping Animation -->
+                <span class="absolute top-0 left-0 w-32 h-32 bg-slate-600 rounded-full animate-ping opacity-20"></span>
             </div>
-            <h2 id="callStatusText" class="text-2xl font-bold mb-2">Terhubung</h2>
-            <p id="callTimer" class="text-slate-400 mb-12 text-sm font-mono">00:00</p>
             
-            <div class="flex gap-6">
-                <button id="btnHangup" class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center hover:bg-red-700 shadow-lg">
+            <h2 id="callStatusText" class="text-2xl font-bold mb-2 tracking-tight">Terhubung</h2>
+            <div id="callTimer" class="text-slate-400 mb-16 text-xl font-mono bg-slate-900/50 px-4 py-1 rounded-lg">00:00</div>
+            
+            <div class="flex gap-6 items-center">
+                 <!-- Tombol Hangup -->
+                <button id="btnHangup" class="w-20 h-20 bg-red-600 rounded-full flex items-center justify-center hover:bg-red-700 shadow-xl transition-all hover:scale-105 active:scale-95">
                     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path><line x1="23" y1="1" x2="1" y2="23"></line></svg>
                 </button>
             </div>
-            <p class="mt-8 text-xs text-slate-500">Audio Only • WebRTC</p>
+            <div class="mt-12 flex items-center gap-2 text-xs text-slate-500">
+                <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                <span>Enkripsi WebRTC Aktif</span>
+            </div>
         </div>
 
-        <!-- Audio Element (Invisible) -->
-        <audio id="remoteAudio" autoplay></audio>
+        <!-- Audio Element (Hidden) -->
+        <audio id="remoteAudio" autoplay playsinline></audio>
 
     </div>
 
-    <!-- Firebase Logic -->
+    <!-- Logic Script -->
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
-        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
         import { getFirestore, collection, doc, setDoc, onSnapshot, addDoc, updateDoc, deleteDoc, getDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
-        // --- KONFIGURASI FIREBASE ---
-        // (Diambil dari environment variabel, otomatis diisi oleh sistem)
-        // Perbaikan: Menghapus backticks agar variable global terbaca dengan benar
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        // --- 1. KONFIGURASI FIREBASE ---
+        // Menggunakan config yang kamu berikan
+        const firebaseConfig = {
+            apiKey: "AIzaSyCx4YXEp1YxCh2_M-Gr7UixWM6wNEKKkps",
+            authDomain: "telephon-2b01a.firebaseapp.com",
+            projectId: "telephon-2b01a",
+            storageBucket: "telephon-2b01a.firebasestorage.app",
+            messagingSenderId: "974505569058",
+            appId: "1:974505569058:web:2149e7ca6c7b355ed1537b",
+            measurementId: "G-1H0LQQ7BR2"
+        };
+
+        // ID App statis untuk konsistensi penyimpanan path
+        const APP_ID_PATH = 'telephon-app-v1';
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -134,8 +169,11 @@
         let localStream = null;
         let currentCallId = null;
         let incomingCallDoc = null;
+        let unsubscribeCallListener = null;
+        let timerInterval = null;
+        let iceCandidatesQueue = []; // Antrian untuk ICE Candidate jika remote description belum siap
         
-        // --- WEBRTC CONFIG ---
+        // --- WEBRTC SERVER CONFIG ---
         const servers = {
             iceServers: [
                 { urls: ['stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] }
@@ -161,24 +199,28 @@
         const callStatusText = document.getElementById('callStatusText');
         const btnHangup = document.getElementById('btnHangup');
         const remoteAudio = document.getElementById('remoteAudio');
+        const callTimer = document.getElementById('callTimer');
 
-        // --- AUTHENTICATION ---
+        // --- PATH HELPER (PENTING UNTUK MENCEGAH ERROR PERMISSION) ---
+        // Kita menggunakan path /artifacts/{appId}/public/data/ untuk public data
+        const getCollPath = (collName) => `artifacts/${APP_ID_PATH}/public/data/${collName}`;
+
+        // --- 2. AUTHENTICATION & PRESENCE ---
+        
         btnLogin.addEventListener('click', async () => {
-            btnLogin.innerText = "Memuat...";
+            btnLogin.innerHTML = `<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Menghubungkan...`;
+            btnLogin.disabled = true;
             try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
+                await signInAnonymously(auth);
             } catch (error) {
-                console.error("Login Gagal", error);
+                console.error("Login Error:", error);
                 alert("Gagal login: " + error.message);
-                btnLogin.innerText = "Masuk Sekarang";
+                btnLogin.innerText = "Coba Lagi";
+                btnLogin.disabled = false;
             }
         });
 
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
             currentUser = user;
             if (user) {
                 // UI Update
@@ -188,44 +230,64 @@
                 userIdDisplay.innerText = user.uid.slice(0, 5);
 
                 // Register Presence
-                savePresence(user);
+                await savePresence(user);
+                
+                // Cleanup saat tutup tab
+                window.addEventListener('beforeunload', () => {
+                   deleteDoc(doc(db, getCollPath('users'), user.uid));
+                });
+
                 // Listeners
                 listenForUsers();
                 listenForIncomingCalls();
             }
         });
 
-        // --- FIRESTORE LOGIC ---
-        function savePresence(user) {
-            const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', user.uid);
-            setDoc(userRef, {
+        async function savePresence(user) {
+            const userRef = doc(db, getCollPath('users'), user.uid);
+            await setDoc(userRef, {
                 uid: user.uid,
                 name: `User ${user.uid.slice(0, 4)}`,
                 isOnline: true,
                 lastSeen: serverTimestamp()
-            }, { merge: true });
+            });
         }
 
+        // --- 3. DASHBOARD LOGIC ---
+
         function listenForUsers() {
-            const usersRef = collection(db, 'artifacts', appId, 'public', 'data', 'users');
+            const usersRef = collection(db, getCollPath('users'));
             onSnapshot(usersRef, (snapshot) => {
                 userList.innerHTML = '';
                 let count = 0;
+                let hasUsers = false;
+
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
-                    if (data.uid !== currentUser.uid) { // Jangan tampilkan diri sendiri
+                    if (data.uid !== currentUser.uid) { 
                         count++;
+                        hasUsers = true;
                         renderUserItem(data);
                     }
                 });
+                
                 userCount.innerText = count;
-                if(count === 0) userList.innerHTML = '<div class="text-center text-slate-400 mt-10 text-sm">Belum ada user lain online.<br>Buka tab baru untuk tes.</div>';
+                
+                if(!hasUsers) {
+                    userList.innerHTML = `
+                        <div class="flex flex-col items-center justify-center mt-10 text-slate-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="mb-2 opacity-50"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                            <p class="text-sm">Belum ada pengguna lain.</p>
+                            <p class="text-xs mt-1">Buka tab baru atau browser lain untuk tes.</p>
+                        </div>
+                    `;
+                }
             });
         }
 
         function renderUserItem(user) {
             const div = document.createElement('div');
-            div.className = "flex items-center justify-between p-3 bg-white rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow mb-2";
+            div.className = "flex items-center justify-between p-4 bg-white rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-all hover:bg-slate-50";
             div.innerHTML = `
                 <div class="flex items-center gap-3">
                     <div class="ring-container">
@@ -234,54 +296,68 @@
                     </div>
                     <div>
                         <div class="font-bold text-slate-700 text-sm">${user.name}</div>
-                        <div class="text-xs text-green-500">Online</div>
+                        <div class="text-xs text-green-600 font-medium bg-green-50 px-2 py-0.5 rounded-md mt-0.5 inline-block">Siap Dihubungi</div>
                     </div>
                 </div>
-                <button onclick="window.startCall('${user.uid}')" class="bg-green-100 hover:bg-green-200 text-green-700 p-2 rounded-full transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                <button onclick="window.startCall('${user.uid}', '${user.name}')" class="bg-blue-600 hover:bg-blue-700 text-white p-2.5 rounded-full transition-colors shadow-blue-200 shadow-lg group">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:rotate-12 transition-transform"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                 </button>
             `;
             userList.appendChild(div);
         }
 
-        // --- WEBRTC CORE ---
+        // --- 4. WEBRTC CORE LOGIC ---
 
-        // 1. Setup PC Global
         async function setupPC() {
             pc = new RTCPeerConnection(servers);
             
-            // Get Mic
-            localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-            localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+            // Dapatkan akses Mic
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                localStream.getTracks().forEach(track => {
+                    pc.addTrack(track, localStream);
+                });
+            } catch (err) {
+                console.error("Gagal akses mic:", err);
+                alert("Gagal mengakses mikrofon. Pastikan izin diberikan.");
+                return null;
+            }
 
-            // Remote Track
+            // Saat remote stream masuk
             pc.ontrack = (event) => {
-                console.log("Audio diterima!");
-                remoteAudio.srcObject = event.streams[0];
+                console.log("Stream Audio Diterima!");
+                if (remoteAudio.srcObject !== event.streams[0]) {
+                    remoteAudio.srcObject = event.streams[0];
+                }
             };
 
             return pc;
         }
 
-        // 2. Start Call (Caller)
-        window.startCall = async (targetId) => {
-            callStatusText.innerText = "Memanggil...";
-            activeCallScreen.classList.remove('hidden'); // Show Call Screen
-
-            const callDocRef = doc(collection(db, 'artifacts', appId, 'public', 'data', 'calls'));
-            const offerCandidates = collection(db, 'artifacts', appId, 'public', 'data', `calls/${callDocRef.id}/offerCandidates`);
-            const answerCandidates = collection(db, 'artifacts', appId, 'public', 'data', `calls/${callDocRef.id}/answerCandidates`);
+        // --- CALLER LOGIC ---
+        window.startCall = async (targetId, targetName) => {
+            callStatusText.innerText = `Memanggil ${targetName}...`;
+            callStatusText.className = "text-xl font-bold mb-2 animate-pulse";
+            activeCallScreen.classList.remove('hidden');
+            
+            // 1. Buat Dokumen Panggilan
+            const callDocRef = doc(collection(db, getCollPath('calls')));
+            const offerCandidatesRef = collection(db, getCollPath(`calls/${callDocRef.id}/offerCandidates`));
+            const answerCandidatesRef = collection(db, getCollPath(`calls/${callDocRef.id}/answerCandidates`));
             
             currentCallId = callDocRef.id;
 
-            await setupPC();
+            // 2. Setup PC
+            if(!await setupPC()) return;
 
-            // ICE Handling
+            // 3. Handle ICE Candidates
             pc.onicecandidate = (event) => {
-                if(event.candidate) addDoc(offerCandidates, event.candidate.toJSON());
+                if(event.candidate) {
+                    addDoc(offerCandidatesRef, event.candidate.toJSON());
+                }
             };
 
-            // Create Offer
+            // 4. Buat Offer
             const offerDescription = await pc.createOffer();
             await pc.setLocalDescription(offerDescription);
 
@@ -295,38 +371,48 @@
                 callerId: currentUser.uid,
                 callerName: `User ${currentUser.uid.slice(0,4)}`,
                 calleeId: targetId,
-                offer: offer
+                offer: offer,
+                createdAt: serverTimestamp()
             });
 
-            // Listen for Answer
-            onSnapshot(callDocRef, (snapshot) => {
+            // 5. Dengarkan Jawaban (Answer)
+            unsubscribeCallListener = onSnapshot(callDocRef, (snapshot) => {
                 const data = snapshot.data();
                 if (!pc.currentRemoteDescription && data?.answer) {
                     const answerDescription = new RTCSessionDescription(data.answer);
                     pc.setRemoteDescription(answerDescription);
                     callStatusText.innerText = "Terhubung";
+                    callStatusText.className = "text-2xl font-bold mb-2 tracking-tight text-green-400";
+                    startTimer();
                 }
             });
 
-            // Listen for Remote ICE
-            onSnapshot(answerCandidates, (snapshot) => {
+            // 6. Dengarkan Remote Candidates
+            onSnapshot(answerCandidatesRef, (snapshot) => {
                 snapshot.docChanges().forEach((change) => {
                     if (change.type === 'added') {
                         const candidate = new RTCIceCandidate(change.doc.data());
-                        pc.addIceCandidate(candidate);
+                        pc.addIceCandidate(candidate).catch(e => console.log("Error adding candidate:", e));
                     }
                 });
             });
         };
 
-        // 3. Listen Incoming Call (Global Listener)
+        // --- RECEIVER LOGIC ---
+        
         function listenForIncomingCalls() {
-            const callsRef = collection(db, 'artifacts', appId, 'public', 'data', 'calls');
+            const callsRef = collection(db, getCollPath('calls'));
+            // Query sederhana, filter di client side untuk 'calleeId'
             onSnapshot(callsRef, (snapshot) => {
                 snapshot.docChanges().forEach((change) => {
                     const data = change.doc.data();
-                    // Jika ada panggilan baru UNTUK SAYA dan belum dijawab
+                    // Cek jika panggilan untuk SAYA dan status masih baru (belum ada answer)
                     if (change.type === 'added' && data.calleeId === currentUser.uid && !data.answer) {
+                        // Cek waktu, jangan terima panggilan kadaluarsa (lebih dari 1 menit)
+                        // const now = new Date();
+                        // const callTime = data.createdAt?.toDate();
+                        // if(callTime && (now - callTime) > 60000) return;
+
                         incomingCallDoc = { id: change.doc.id, ...data };
                         showIncomingUI(data.callerName);
                     }
@@ -337,9 +423,9 @@
         function showIncomingUI(name) {
             callerNameDisplay.innerText = `${name} memanggil...`;
             incomingCallModal.classList.remove('hidden');
+            // Play ringtone logic here if needed
         }
 
-        // 4. Answer Call (Callee)
         btnAnswer.addEventListener('click', async () => {
             incomingCallModal.classList.add('hidden');
             activeCallScreen.classList.remove('hidden');
@@ -347,18 +433,21 @@
 
             const callId = incomingCallDoc.id;
             currentCallId = callId;
-            const callDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'calls', callId);
-            const offerCandidates = collection(db, 'artifacts', appId, 'public', 'data', `calls/${callId}/offerCandidates`);
-            const answerCandidates = collection(db, 'artifacts', appId, 'public', 'data', `calls/${callId}/answerCandidates`);
+            const callDocRef = doc(db, getCollPath('calls'), callId);
+            const offerCandidatesRef = collection(db, getCollPath(`calls/${callId}/offerCandidates`));
+            const answerCandidatesRef = collection(db, getCollPath(`calls/${callId}/answerCandidates`));
 
-            await setupPC();
+            if(!await setupPC()) return;
 
             pc.onicecandidate = (event) => {
-                if(event.candidate) addDoc(answerCandidates, event.candidate.toJSON());
+                if(event.candidate) {
+                    addDoc(answerCandidatesRef, event.candidate.toJSON());
+                }
             };
 
             const callData = (await getDoc(callDocRef)).data();
             const offerDescription = callData.offer;
+            
             await pc.setRemoteDescription(new RTCSessionDescription(offerDescription));
 
             const answerDescription = await pc.createAnswer();
@@ -371,27 +460,37 @@
 
             await updateDoc(callDocRef, { answer });
 
-            // Listen for Remote ICE (Offer Candidates)
-            onSnapshot(offerCandidates, (snapshot) => {
+            // Dengarkan Kandidat dari Penelepon
+            onSnapshot(offerCandidatesRef, (snapshot) => {
                 snapshot.docChanges().forEach((change) => {
                     if (change.type === 'added') {
                         const candidate = new RTCIceCandidate(change.doc.data());
-                        pc.addIceCandidate(candidate);
+                        pc.addIceCandidate(candidate).catch(e => console.log("Error adding candidate:", e));
                     }
                 });
             });
 
             callStatusText.innerText = "Terhubung";
+            callStatusText.className = "text-2xl font-bold mb-2 tracking-tight text-green-400";
+            startTimer();
         });
 
-        // 5. Hangup / Reject
-        btnReject.addEventListener('click', () => {
+        // --- UTILS & CLEANUP ---
+
+        btnReject.addEventListener('click', async () => {
             incomingCallModal.classList.add('hidden');
-            // Opsional: Hapus doc call agar berhenti memanggil di sisi lawan
+            if(incomingCallDoc) {
+                // Hapus panggilan agar tidak muncul lagi
+                try {
+                     await deleteDoc(doc(db, getCollPath('calls'), incomingCallDoc.id));
+                } catch(e) {}
+            }
         });
 
-        btnHangup.addEventListener('click', async () => {
-            // Stop Tracks
+        btnHangup.addEventListener('click', hangupCall);
+
+        async function hangupCall() {
+            // Stop Audio
             if(localStream) {
                 localStream.getTracks().forEach(track => track.stop());
             }
@@ -399,18 +498,42 @@
                 pc.close();
                 pc = null;
             }
-            // Reset UI
-            activeCallScreen.classList.add('hidden');
             
-            // Delete Call Doc (Cleanup)
+            stopTimer();
+
+            // Hapus Dokumen dari DB
             if(currentCallId) {
                 try {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'calls', currentCallId));
-                } catch(e) { console.log("Call doc already deleted"); }
+                    // Hapus subkoleksi kandidat (Manual di client-side agak ribet tanpa Cloud Functions)
+                    // Kita hanya hapus doc utama, biarkan subkoleksi jadi yatim (di aplikasi kecil ini ok)
+                    await deleteDoc(doc(db, getCollPath('calls'), currentCallId));
+                } catch(e) { console.log("Call doc already deleted or permission denied"); }
             }
+
+            // Reset UI
+            activeCallScreen.classList.add('hidden');
+            callStatusText.innerText = "Terputus";
             currentCallId = null;
-            location.reload(); // Simple reload to clear state cleanly
-        });
+            
+            // Reload ringan agar state bersih total
+            setTimeout(() => location.reload(), 500);
+        }
+
+        function startTimer() {
+            let seconds = 0;
+            callTimer.innerText = "00:00";
+            timerInterval = setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+                const secs = (seconds % 60).toString().padStart(2, '0');
+                callTimer.innerText = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if(timerInterval) clearInterval(timerInterval);
+            callTimer.innerText = "00:00";
+        }
 
     </script>
 </body>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Telepon WebRTC</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Animasi Pulse untuk indikator online */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.33); }
+            80%, 100% { opacity: 0; }
+        }
+        .ring-container {
+            position: relative;
+        }
+        .ring-blob {
+            background-color: #10B981; /* Green-500 */
+            border-radius: 50%;
+            height: 10px;
+            width: 10px;
+        }
+        .ring-point {
+            animation: pulse-ring 1.25s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            background-color: rgba(16, 185, 129, 0.6);
+            border-radius: 50%;
+            height: 100%;
+            opacity: 0.6;
+            position: absolute;
+            width: 100%;
+            left: 0;
+            top: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Container Utama -->
+    <div id="app" class="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden relative min-h-[500px] flex flex-col">
+        
+        <!-- Header -->
+        <header class="bg-blue-600 text-white p-4 flex justify-between items-center shadow-md z-10">
+            <h1 class="font-bold text-lg flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                TeleponWeb
+            </h1>
+            <div id="userInfo" class="text-xs bg-blue-700 px-3 py-1 rounded-full hidden">
+                ID: <span id="userIdDisplay">...</span>
+            </div>
+        </header>
+
+        <!-- Halaman Login -->
+        <div id="loginScreen" class="flex-1 flex flex-col items-center justify-center p-8 space-y-6">
+            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 mb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-800">Selamat Datang</h2>
+            <p class="text-center text-slate-500 text-sm">Masuk untuk melihat pengguna lain yang online dan mulai menelepon.</p>
+            <button id="btnLogin" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-lg shadow-blue-200">
+                Masuk Sekarang
+            </button>
+        </div>
+
+        <!-- Dashboard (Daftar User) -->
+        <div id="dashboardScreen" class="hidden flex-1 flex flex-col">
+            <div class="p-4 bg-slate-50 border-b border-slate-200 text-sm text-slate-500 font-medium flex justify-between">
+                <span>Pengguna Online</span>
+                <span id="userCount" class="bg-slate-200 px-2 rounded text-slate-700">0</span>
+            </div>
+            <div id="userList" class="flex-1 overflow-y-auto p-2 space-y-2">
+                <!-- User items will be injected here -->
+                <div class="text-center text-slate-400 mt-10 text-sm">Mencari pengguna lain...</div>
+            </div>
+        </div>
+
+        <!-- Modal Panggilan Masuk -->
+        <div id="incomingCallModal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-6 text-white">
+            <div class="animate-bounce mb-6 w-24 h-24 rounded-full bg-white/10 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 7 23 1 17 1"></polyline><line x1="16" y1="8" x2="23" y2="1"></line><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            </div>
+            <h3 class="text-2xl font-bold mb-2">Panggilan Masuk!</h3>
+            <p id="callerNameDisplay" class="text-slate-300 mb-10">Seseorang sedang menelepon...</p>
+            <div class="flex gap-6">
+                <button id="btnReject" class="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center hover:scale-110 transition-transform">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path><line x1="23" y1="1" x2="1" y2="23"></line></svg>
+                </button>
+                <button id="btnAnswer" class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center hover:scale-110 transition-transform animate-pulse shadow-[0_0_20px_rgba(34,197,94,0.6)]">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Layar Aktif Telepon -->
+        <div id="activeCallScreen" class="hidden absolute inset-0 bg-slate-900 z-40 flex flex-col items-center justify-center text-white">
+            <div class="w-32 h-32 bg-slate-800 rounded-full flex items-center justify-center mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </div>
+            <h2 id="callStatusText" class="text-2xl font-bold mb-2">Terhubung</h2>
+            <p id="callTimer" class="text-slate-400 mb-12 text-sm font-mono">00:00</p>
+            
+            <div class="flex gap-6">
+                <button id="btnHangup" class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center hover:bg-red-700 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path><line x1="23" y1="1" x2="1" y2="23"></line></svg>
+                </button>
+            </div>
+            <p class="mt-8 text-xs text-slate-500">Audio Only • WebRTC</p>
+        </div>
+
+        <!-- Audio Element (Invisible) -->
+        <audio id="remoteAudio" autoplay></audio>
+
+    </div>
+
+    <!-- Firebase Logic -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { getFirestore, collection, doc, setDoc, onSnapshot, addDoc, updateDoc, deleteDoc, getDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+        // --- KONFIGURASI FIREBASE ---
+        // (Diambil dari environment variabel, otomatis diisi oleh sistem)
+        // Perbaikan: Menghapus backticks agar variable global terbaca dengan benar
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- GLOBAL STATE ---
+        let currentUser = null;
+        let pc = null;
+        let localStream = null;
+        let currentCallId = null;
+        let incomingCallDoc = null;
+        
+        // --- WEBRTC CONFIG ---
+        const servers = {
+            iceServers: [
+                { urls: ['stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] }
+            ],
+            iceCandidatePoolSize: 10,
+        };
+
+        // --- DOM ELEMENTS ---
+        const loginScreen = document.getElementById('loginScreen');
+        const dashboardScreen = document.getElementById('dashboardScreen');
+        const userInfo = document.getElementById('userInfo');
+        const userIdDisplay = document.getElementById('userIdDisplay');
+        const btnLogin = document.getElementById('btnLogin');
+        const userList = document.getElementById('userList');
+        const userCount = document.getElementById('userCount');
+        
+        const incomingCallModal = document.getElementById('incomingCallModal');
+        const callerNameDisplay = document.getElementById('callerNameDisplay');
+        const btnAnswer = document.getElementById('btnAnswer');
+        const btnReject = document.getElementById('btnReject');
+
+        const activeCallScreen = document.getElementById('activeCallScreen');
+        const callStatusText = document.getElementById('callStatusText');
+        const btnHangup = document.getElementById('btnHangup');
+        const remoteAudio = document.getElementById('remoteAudio');
+
+        // --- AUTHENTICATION ---
+        btnLogin.addEventListener('click', async () => {
+            btnLogin.innerText = "Memuat...";
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Login Gagal", error);
+                alert("Gagal login: " + error.message);
+                btnLogin.innerText = "Masuk Sekarang";
+            }
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+                // UI Update
+                loginScreen.classList.add('hidden');
+                dashboardScreen.classList.remove('hidden');
+                userInfo.classList.remove('hidden');
+                userIdDisplay.innerText = user.uid.slice(0, 5);
+
+                // Register Presence
+                savePresence(user);
+                // Listeners
+                listenForUsers();
+                listenForIncomingCalls();
+            }
+        });
+
+        // --- FIRESTORE LOGIC ---
+        function savePresence(user) {
+            const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', user.uid);
+            setDoc(userRef, {
+                uid: user.uid,
+                name: `User ${user.uid.slice(0, 4)}`,
+                isOnline: true,
+                lastSeen: serverTimestamp()
+            }, { merge: true });
+        }
+
+        function listenForUsers() {
+            const usersRef = collection(db, 'artifacts', appId, 'public', 'data', 'users');
+            onSnapshot(usersRef, (snapshot) => {
+                userList.innerHTML = '';
+                let count = 0;
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    if (data.uid !== currentUser.uid) { // Jangan tampilkan diri sendiri
+                        count++;
+                        renderUserItem(data);
+                    }
+                });
+                userCount.innerText = count;
+                if(count === 0) userList.innerHTML = '<div class="text-center text-slate-400 mt-10 text-sm">Belum ada user lain online.<br>Buka tab baru untuk tes.</div>';
+            });
+        }
+
+        function renderUserItem(user) {
+            const div = document.createElement('div');
+            div.className = "flex items-center justify-between p-3 bg-white rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow mb-2";
+            div.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <div class="ring-container">
+                        <div class="ring-blob"></div>
+                        <div class="ring-point"></div>
+                    </div>
+                    <div>
+                        <div class="font-bold text-slate-700 text-sm">${user.name}</div>
+                        <div class="text-xs text-green-500">Online</div>
+                    </div>
+                </div>
+                <button onclick="window.startCall('${user.uid}')" class="bg-green-100 hover:bg-green-200 text-green-700 p-2 rounded-full transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                </button>
+            `;
+            userList.appendChild(div);
+        }
+
+        // --- WEBRTC CORE ---
+
+        // 1. Setup PC Global
+        async function setupPC() {
+            pc = new RTCPeerConnection(servers);
+            
+            // Get Mic
+            localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+            // Remote Track
+            pc.ontrack = (event) => {
+                console.log("Audio diterima!");
+                remoteAudio.srcObject = event.streams[0];
+            };
+
+            return pc;
+        }
+
+        // 2. Start Call (Caller)
+        window.startCall = async (targetId) => {
+            callStatusText.innerText = "Memanggil...";
+            activeCallScreen.classList.remove('hidden'); // Show Call Screen
+
+            const callDocRef = doc(collection(db, 'artifacts', appId, 'public', 'data', 'calls'));
+            const offerCandidates = collection(db, 'artifacts', appId, 'public', 'data', `calls/${callDocRef.id}/offerCandidates`);
+            const answerCandidates = collection(db, 'artifacts', appId, 'public', 'data', `calls/${callDocRef.id}/answerCandidates`);
+            
+            currentCallId = callDocRef.id;
+
+            await setupPC();
+
+            // ICE Handling
+            pc.onicecandidate = (event) => {
+                if(event.candidate) addDoc(offerCandidates, event.candidate.toJSON());
+            };
+
+            // Create Offer
+            const offerDescription = await pc.createOffer();
+            await pc.setLocalDescription(offerDescription);
+
+            const offer = {
+                sdp: offerDescription.sdp,
+                type: offerDescription.type,
+            };
+
+            await setDoc(callDocRef, {
+                callId: currentCallId,
+                callerId: currentUser.uid,
+                callerName: `User ${currentUser.uid.slice(0,4)}`,
+                calleeId: targetId,
+                offer: offer
+            });
+
+            // Listen for Answer
+            onSnapshot(callDocRef, (snapshot) => {
+                const data = snapshot.data();
+                if (!pc.currentRemoteDescription && data?.answer) {
+                    const answerDescription = new RTCSessionDescription(data.answer);
+                    pc.setRemoteDescription(answerDescription);
+                    callStatusText.innerText = "Terhubung";
+                }
+            });
+
+            // Listen for Remote ICE
+            onSnapshot(answerCandidates, (snapshot) => {
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === 'added') {
+                        const candidate = new RTCIceCandidate(change.doc.data());
+                        pc.addIceCandidate(candidate);
+                    }
+                });
+            });
+        };
+
+        // 3. Listen Incoming Call (Global Listener)
+        function listenForIncomingCalls() {
+            const callsRef = collection(db, 'artifacts', appId, 'public', 'data', 'calls');
+            onSnapshot(callsRef, (snapshot) => {
+                snapshot.docChanges().forEach((change) => {
+                    const data = change.doc.data();
+                    // Jika ada panggilan baru UNTUK SAYA dan belum dijawab
+                    if (change.type === 'added' && data.calleeId === currentUser.uid && !data.answer) {
+                        incomingCallDoc = { id: change.doc.id, ...data };
+                        showIncomingUI(data.callerName);
+                    }
+                });
+            });
+        }
+
+        function showIncomingUI(name) {
+            callerNameDisplay.innerText = `${name} memanggil...`;
+            incomingCallModal.classList.remove('hidden');
+        }
+
+        // 4. Answer Call (Callee)
+        btnAnswer.addEventListener('click', async () => {
+            incomingCallModal.classList.add('hidden');
+            activeCallScreen.classList.remove('hidden');
+            callStatusText.innerText = "Menghubungkan...";
+
+            const callId = incomingCallDoc.id;
+            currentCallId = callId;
+            const callDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'calls', callId);
+            const offerCandidates = collection(db, 'artifacts', appId, 'public', 'data', `calls/${callId}/offerCandidates`);
+            const answerCandidates = collection(db, 'artifacts', appId, 'public', 'data', `calls/${callId}/answerCandidates`);
+
+            await setupPC();
+
+            pc.onicecandidate = (event) => {
+                if(event.candidate) addDoc(answerCandidates, event.candidate.toJSON());
+            };
+
+            const callData = (await getDoc(callDocRef)).data();
+            const offerDescription = callData.offer;
+            await pc.setRemoteDescription(new RTCSessionDescription(offerDescription));
+
+            const answerDescription = await pc.createAnswer();
+            await pc.setLocalDescription(answerDescription);
+
+            const answer = {
+                type: answerDescription.type,
+                sdp: answerDescription.sdp,
+            };
+
+            await updateDoc(callDocRef, { answer });
+
+            // Listen for Remote ICE (Offer Candidates)
+            onSnapshot(offerCandidates, (snapshot) => {
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === 'added') {
+                        const candidate = new RTCIceCandidate(change.doc.data());
+                        pc.addIceCandidate(candidate);
+                    }
+                });
+            });
+
+            callStatusText.innerText = "Terhubung";
+        });
+
+        // 5. Hangup / Reject
+        btnReject.addEventListener('click', () => {
+            incomingCallModal.classList.add('hidden');
+            // Opsional: Hapus doc call agar berhenti memanggil di sisi lawan
+        });
+
+        btnHangup.addEventListener('click', async () => {
+            // Stop Tracks
+            if(localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+            if(pc) {
+                pc.close();
+                pc = null;
+            }
+            // Reset UI
+            activeCallScreen.classList.add('hidden');
+            
+            // Delete Call Doc (Cleanup)
+            if(currentCallId) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'calls', currentCallId));
+                } catch(e) { console.log("Call doc already deleted"); }
+            }
+            currentCallId = null;
+            location.reload(); // Simple reload to clear state cleanly
+        });
+
+    </script>
+</body>
+</html>
